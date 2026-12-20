@@ -13,7 +13,6 @@
             box-sizing: border-box;
             font-family: 'Segoe UI', sans-serif;
         }
-
         body {
             background: linear-gradient(135deg, #050816, #111827, #0f172a);
             min-height: 100vh;
@@ -21,40 +20,31 @@
             align-items: center;
             justify-content: center;
             color: #ffffff;
-            overflow-x: hidden;
+            padding: 20px;
         }
-
         .container {
-            width: 92%;
+            width: 100%;
             max-width: 420px;
             background: rgba(15, 23, 42, 0.75);
-            border: 1px solid #22d3ee;
+            border: 2px solid #22d3ee;
             border-radius: 20px;
             padding: 30px 25px;
             box-shadow: 0 0 25px rgba(34, 211, 238, 0.25);
             backdrop-filter: blur(12px);
         }
-
         h2 {
             text-align: center;
             color: #22d3ee;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
             text-shadow: 0 0 8px rgba(34, 211, 238, 0.6);
         }
-
-        .layer {
-            display: none;
-        }
-
-        .layer.active {
-            display: block;
-        }
-
+        .layer { display: none; }
+        .layer.active { display: block; }
         button {
             width: 100%;
-            padding: 16px;
+            padding: 15px;
             font-size: 17px;
-            margin: 10px 0;
+            margin: 8px 0;
             border: none;
             border-radius: 12px;
             cursor: pointer;
@@ -62,69 +52,84 @@
             color: white;
             font-weight: 600;
             transition: all 0.3s ease;
-            box-shadow: 0 0 12px rgba(6, 182, 212, 0.35);
         }
-
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 20px rgba(6, 182, 212, 0.6);
-        }
-
-        #video, #canvas {
+        button:hover { transform: translateY(-2px); }
+        button:disabled { background: #475569; cursor: not-allowed; transform: none; }
+        .btn-hijau { background: linear-gradient(90deg, #16a34a, #22c55e); }
+        .btn-hijau:hover { box-shadow: 0 0 20px rgba(34, 197, 94, 0.5); }
+        .video-wrap {
+            position: relative;
             width: 100%;
             border-radius: 14px;
-            margin: 18px 0;
+            overflow: hidden;
+            margin: 15px 0;
             border: 2px solid #22d3ee;
         }
-
+        #video, #canvas { width: 100%; display: block; }
+        .face-box {
+            position: absolute;
+            border: 3px solid #22c55e;
+            border-radius: 4px;
+            display: none;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.4);
+        }
+        .petunjuk {
+            background: rgba(34, 211, 238, 0.1);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #a5f3fc;
+        }
         .notif {
             position: fixed;
-            top: 22px;
+            top: 20px;
             left: 50%;
             transform: translateX(-50%);
-            padding: 14px 28px;
+            padding: 14px 24px;
             border-radius: 10px;
             display: none;
             z-index: 9999;
             font-weight: bold;
-            box-shadow: 0 0 15px rgba(0,0,0,0.4);
+            max-width: 90%;
+            text-align: center;
         }
-
-        .sukses {
-            background: #16a34a;
-            box-shadow: 0 0 15px rgba(22, 163, 74, 0.5);
-        }
-
-        .gagal {
-            background: #dc2626;
-            box-shadow: 0 0 15px rgba(220, 38, 38, 0.5);
-        }
-
+        .sukses { background: #16a34a; box-shadow: 0 0 15px rgba(22, 163, 74, 0.5); }
+        .gagal { background: #dc2626; box-shadow: 0 0 15px rgba(220, 38, 38, 0.5); }
+        .info { background: #0891b2; box-shadow: 0 0 15px rgba(8, 145, 178, 0.5); }
         .loading {
             text-align: center;
+            padding: 20px;
             color: #94a3b8;
-            margin-bottom: 15px;
-        }
-
-        .loading small {
-            color: #64748b;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="loading" id="loadingModel">⏳ Memuat Model Pengenalan Wajah...<br><small>Mohon tunggu, ini butuh beberapa detik pertama kali dibuka</small></div>
+        <div class="loading" id="loadingModel">⏳ Memuat Model Pengenalan Wajah...<br><small style="color:#64748b">Mohon tunggu 10-20 detik pertama kali dibuka</small></div>
 
         <!-- Layer 1 -->
         <div class="layer active" id="layer1">
             <h2>📷 Daftarkan Wajah</h2>
-            <button onclick="bukaKameraDaftar()">Daftarkan Wajah</button>
-            <video id="videoDaftar" autoplay playsinline style="display:none;"></video>
+            <div class="petunjuk">
+                💡 <strong>Petunjuk:</strong><br>
+                • Posisikan wajah di tengah kamera<br>
+                • Pastikan pencahayaan cukup<br>
+                • Lihat lurus ke kamera
+            </div>
+            <button id="btnBukaKamera1" onclick="bukaKameraDaftar()">Buka Kamera & Daftar</button>
+            <div class="video-wrap" id="wrapVideoDaftar" style="display:none;">
+                <video id="videoDaftar" autoplay playsinline muted></video>
+                <div class="face-box" id="faceBox1"></div>
+            </div>
+            <button id="btnSimpanWajah" class="btn-hijau" style="display:none;" onclick="simpanWajah()" disabled>✅ Simpan Wajah</button>
         </div>
 
         <!-- Layer 2 -->
         <div class="layer" id="layer2">
             <h2>⚙️ Pilih Opsi</h2>
+            <p style="text-align:center; margin-bottom:15px; color:#94a3b8;">✅ Wajah tersimpan</p>
             <button onclick="keLayer3()">Test</button>
             <button onclick="keLayer3()">Cek</button>
         </div>
@@ -132,8 +137,15 @@
         <!-- Layer 3 -->
         <div class="layer" id="layer3">
             <h2>🔐 Verifikasi Wajah</h2>
-            <button onclick="bukaKameraVerifikasi()">Verifikasi Wajah</button>
-            <video id="videoVerifikasi" autoplay playsinline style="display:none;"></video>
+            <div class="petunjuk">
+                💡 Posisikan wajah sama seperti saat pendaftaran
+            </div>
+            <button id="btnBukaKamera2" onclick="bukaKameraVerifikasi()">Buka Kamera & Verifikasi</button>
+            <div class="video-wrap" id="wrapVideoVerifikasi" style="display:none;">
+                <video id="videoVerifikasi" autoplay playsinline muted></video>
+                <div class="face-box" id="faceBox2"></div>
+            </div>
+            <button id="btnCocokkan" class="btn-hijau" style="display:none;" onclick="verifikasiSekarang()" disabled>🔍 Verifikasi Sekarang</button>
         </div>
     </div>
 
@@ -141,6 +153,8 @@
 
     <script>
         let wajahTersimpan = null;
+        let streamAktif = null;
+        let deteksiSaatIni = null;
         const MODEL_URL = 'https://raw.githubusercontent.com/ml5js/ml5-data-and-models/main/models/faceapi';
 
         async function muatModel() {
@@ -156,7 +170,7 @@
                 }, 1500);
             } catch (err) {
                 console.error(err);
-                document.getElementById('loadingModel').innerHTML = '❌ Gagal memuat model. Silakan muat ulang halaman.';
+                document.getElementById('loadingModel').innerHTML = '❌ Gagal memuat model. Muat ulang halaman.';
             }
         }
         muatModel();
@@ -166,7 +180,7 @@
             n.innerText = teks;
             n.className = 'notif ' + tipe;
             n.style.display = 'block';
-            setTimeout(() => n.style.display = 'none', 2500);
+            setTimeout(() => n.style.display = 'none', 3000);
         }
 
         function gantiLayer(no) {
@@ -174,100 +188,163 @@
             document.getElementById('layer' + no).classList.add('active');
         }
 
-        async function bukaKameraDaftar() {
-            const video = document.getElementById('videoDaftar');
-            video.style.display = 'block';
-            
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ 
-                    video: { facingMode: 'user', width: 320, height: 240 } 
-                });
-                video.srcObject = stream;
+        function hentikanKamera() {
+            if(streamAktif) {
+                streamAktif.getTracks().forEach(t => t.stop());
+                streamAktif = null;
+            }
+        }
 
-                video.addEventListener('play', async () => {
-                    tampilNotif('🔍 Mendeteksi wajah...', '');
+        async function bukaKameraDaftar() {
+            hentikanKamera();
+            const video = document.getElementById('videoDaftar');
+            const wrap = document.getElementById('wrapVideoDaftar');
+            const btnBuka = document.getElementById('btnBukaKamera1');
+            const btnSimpan = document.getElementById('btnSimpanWajah');
+            const faceBox = document.getElementById('faceBox1');
+
+            wrap.style.display = 'block';
+            btnBuka.style.display = 'none';
+            btnSimpan.style.display = 'none';
+            deteksiSaatIni = null;
+            faceBox.style.display = 'none';
+
+            try {
+                streamAktif = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 } }
+                });
+                video.srcObject = streamAktif;
+
+                video.addEventListener('play', () => {
+                    tampilNotif('📷 Kamera siap. Posisikan wajah...', 'info');
+                    const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 });
                     
-                    setTimeout(async () => {
-                        const deteksi = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+                    const deteksiLoop = setInterval(async () => {
+                        if (!streamAktif) {
+                            clearInterval(deteksiLoop);
+                            return;
+                        }
+                        
+                        const result = await faceapi.detectSingleFace(video, options)
                             .withFaceLandmarks()
                             .withFaceDescriptor();
-
-                        if(deteksi) {
-                            wajahTersimpan = deteksi.descriptor;
-                            tampilNotif("✅ Daftar Wajah Sukses", "sukses");
-                            stream.getTracks().forEach(t => t.stop());
-                            video.style.display = 'none';
-                            setTimeout(() => gantiLayer(2), 2500);
-                        } else {
-                            tampilNotif("⚠️ Wajah tidak terdeteksi, coba lagi", "gagal");
-                            stream.getTracks().forEach(t => t.stop());
-                            video.style.display = 'none';
+                        
+                        if (result) {
+                            deteksiSaatIni = result;
+                            btnSimpan.disabled = false;
+                            btnSimpan.style.display = 'block';
+                            
+                            // Gambar kotak di wajah
+                            const dims = faceapi.matchDimensions(video, true);
+                            const resized = faceapi.resizeResults(result.detection, dims);
+                            const box = resized.box;
+                            faceBox.style.display = 'block';
+                            faceBox.style.left = box.x + 'px';
+                            faceBox.style.top = box.y + 'px';
+                            faceBox.style.width = box.width + 'px';
+                            faceBox.style.height = box.height + 'px';
                         }
-                    }, 2000);
+                    }, 500);
                 }, { once: true });
             } catch (e) {
-                tampilNotif("❌ Tidak bisa mengakses kamera", "gagal");
+                tampilNotif('❌ Tidak bisa akses kamera', 'gagal');
+                btnBuka.style.display = 'block';
+                wrap.style.display = 'none';
             }
+        }
+
+        function simpanWajah() {
+            if (!deteksiSaatIni) {
+                tampilNotif('⚠️ Wajah belum terdeteksi', 'gagal');
+                return;
+            }
+            wajahTersimpan = deteksiSaatIni.descriptor;
+            hentikanKamera();
+            
+            // Sembunyikan elemen kamera
+            document.getElementById('wrapVideoDaftar').style.display = 'none';
+            document.getElementById('btnSimpanWajah').style.display = 'none';
+            document.getElementById('faceBox1').style.display = 'none';
+            
+            tampilNotif('✅ Daftar Wajah Sukses', 'sukses');
+            setTimeout(() => gantiLayer(2), 2500);
         }
 
         function keLayer3() {
             if(!wajahTersimpan) {
-                tampilNotif("⚠️ Silakan daftarkan wajah dulu!", "gagal");
+                tampilNotif('⚠️ Silakan daftarkan wajah dulu!', 'gagal');
                 return;
             }
             gantiLayer(3);
         }
 
         async function bukaKameraVerifikasi() {
-            if(!wajahTersimpan) {
-                tampilNotif("⚠️ Silakan daftarkan wajah dulu!", "gagal");
+            hentikanKamera();
+            const video = document.getElementById('videoVerifikasi');
+            const wrap = document.getElementById('wrapVideoVerifikasi');
+            const btnBuka = document.getElementById('btnBukaKamera2');
+            const btnCocokkan = document.getElementById('btnCocokkan');
+            const faceBox = document.getElementById('faceBox2');
+
+            wrap.style.display = 'block';
+            btnBuka.style.display = 'none';
+            btnCocokkan.style.display = 'none';
+            deteksiSaatIni = null;
+            faceBox.style.display = 'none';
+
+            try {
+                streamAktif = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 } }
+                });
+                video.srcObject = streamAktif;
+
+                video.addEventListener('play', () => {
+                    tampilNotif('📷 Posisikan wajah di kamera...', 'info');
+                    const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 });
+                    
+                    const deteksiLoop = setInterval(async () => {
+                        if (!streamAktif) {
+                            clearInterval(deteksiLoop);
+                            return;
+                        }
+                        
+                        const result = await faceapi.detectSingleFace(video, options)
+                            .withFaceLandmarks()
+                            .withFaceDescriptor();
+                        
+                        if (result) {
+                            deteksiSaatIni = result;
+                            btnCocokkan.disabled = false;
+                            btnCocokkan.style.display = 'block';
+                            
+                            // Gambar kotak di wajah
+                            const dims = faceapi.matchDimensions(video, true);
+                            const resized = faceapi.resizeResults(result.detection, dims);
+                            const box = resized.box;
+                            faceBox.style.display = 'block';
+                            faceBox.style.left = box.x + 'px';
+                            faceBox.style.top = box.y + 'px';
+                            faceBox.style.width = box.width + 'px';
+                            faceBox.style.height = box.height + 'px';
+                        }
+                    }, 500);
+                }, { once: true });
+            } catch (e) {
+                tampilNotif('❌ Tidak bisa akses kamera', 'gagal');
+                btnBuka.style.display = 'block';
+                wrap.style.display = 'none';
+            }
+        }
+
+        function verifikasiSekarang() {
+            if (!deteksiSaatIni || !wajahTersimpan) {
+                tampilNotif('⚠️ Wajah belum terdeteksi', 'gagal');
                 return;
             }
 
-            const video = document.getElementById('videoVerifikasi');
-            video.style.display = 'block';
+            const jarak = faceapi.euclideanDistance(wajahTersimpan, deteksiSaatIni.descriptor);
+            hentikanKamera();
             
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ 
-                    video: { facingMode: 'user', width: 320, height: 240 } 
-                });
-                video.srcObject = stream;
-
-                video.addEventListener('play', async () => {
-                    tampilNotif('🔍 Memverifikasi...', '');
-                    
-                    setTimeout(async () => {
-                        const deteksi = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
-                            .withFaceLandmarks()
-                            .withFaceDescriptor();
-
-                        if(deteksi) {
-                            const jarak = faceapi.euclideanDistance(wajahTersimpan, deteksi.descriptor);
-                            if(jarak < 0.6) {
-                                tampilNotif("✅ Verifikasi Sukses", "sukses");
-                                stream.getTracks().forEach(t => t.stop());
-                                video.style.display = 'none';
-                                setTimeout(() => {
-                                    if(confirm('Verifikasi berhasil! Tutup halaman?')) {
-                                        window.close();
-                                    }
-                                }, 2500);
-                            } else {
-                                tampilNotif("❌ Verifikasi Gagal\nCoba lagi", "gagal");
-                                stream.getTracks().forEach(t => t.stop());
-                                video.style.display = 'none';
-                            }
-                        } else {
-                            tampilNotif("⚠️ Wajah tidak terdeteksi", "gagal");
-                            stream.getTracks().forEach(t => t.stop());
-                            video.style.display = 'none';
-                        }
-                    }, 2000);
-                }, { once: true });
-            } catch (e) {
-                tampilNotif("❌ Tidak bisa mengakses kamera", "gagal");
-            }
-        }
-    </script>
-</body>
-</html>
+            // Sembunyikan elemen kamera
+            document.getElementById('wrapVideoVerifikasi').style.display = 'none';
+            document.getElementById('btnCocokkan').
